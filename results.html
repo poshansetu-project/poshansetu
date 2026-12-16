@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<h1>📊 Results</h1>
+<div id="msg">Loading...</div>
+<div class="card"><canvas id="chart"></canvas></div>
+<script src="app.js"></script>
+<script>
+async function load(){
+  try{
+    const total = Q.length;
+    const res = await fetch(API);
+    const rows = await res.json();
+    rows.shift();
+    let b=[], p=[];
+    rows.forEach(r=>{
+      if(r[3]=="baseline") b.push(Number(r[4]));
+      if(r[3]=="post") p.push(Number(r[4]));
+    });
+    const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+    const ab = avg(b), ap = avg(p);
+    const imp = ab>0 ? ((ap-ab)/ab*100).toFixed(1) : 0;
+    document.getElementById("msg").innerHTML =
+      `<div class="card"><p>Before survey: <b>${b.length}</b> people, average <b>${ab.toFixed(1)}</b> / ${total}</p>
+       <p>After survey: <b>${p.length}</b> people, average <b>${ap.toFixed(1)}</b> / ${total}</p>
+       <h2>Improvement: ${imp}% 🎉</h2></div>`;
+    new Chart(document.getElementById("chart"),{
+      type:"bar",
+      data:{labels:["Before","After"],datasets:[{label:"Average score (out of "+total+")",data:[ab,ap],backgroundColor:["#ff9800","#2e7d32"]}]},
+      options:{scales:{y:{beginAtZero:true,max:total}}}
+    });
+  }catch(e){
+    document.getElementById("msg").innerText = "Could not load data. Check internet and the Web app URL.";
+  }
+}
+load();
+</script>
+</body>
+</html>

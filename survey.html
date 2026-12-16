@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survey</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="app.js"></script>
+<script>
+const lang = localStorage.getItem("lang") || "en";
+const type = new URLSearchParams(location.search).get("type") || "baseline";
+const W = {
+ en:{before:"Survey (Before)",after:"Survey (After)",nick:"Nickname (not full name)",age:"Age",btn:"Submit",wait:"Please wait...",fill:"Please answer all questions",score:"Your score",next:"Next ➜",err:"Internet problem. Try again."},
+ kn:{before:"ಸಮೀಕ್ಷೆ (ಮೊದಲು)",after:"ಸಮೀಕ್ಷೆ (ನಂತರ)",nick:"ಅಡ್ಡ ಹೆಸರು (ಪೂರ್ಣ ಹೆಸರು ಬೇಡ)",age:"ವಯಸ್ಸು",btn:"ಸಲ್ಲಿಸಿ",wait:"ದಯವಿಟ್ಟು ಕಾಯಿರಿ...",fill:"ದಯವಿಟ್ಟು ಎಲ್ಲಾ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ",score:"ನಿಮ್ಮ ಅಂಕ",next:"ಮುಂದೆ ➜",err:"ಇಂಟರ್ನೆಟ್ ಸಮಸ್ಯೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."},
+ hi:{before:"सर्वेक्षण (पहले)",after:"सर्वेक्षण (बाद में)",nick:"उपनाम (पूरा नाम नहीं)",age:"उम्र",btn:"जमा करें",wait:"कृपया प्रतीक्षा करें...",fill:"कृपया सभी प्रश्नों के उत्तर दें",score:"आपका स्कोर",next:"आगे ➜",err:"इंटरनेट की समस्या। फिर से कोशिश करें।"},
+ mr:{before:"सर्वेक्षण (आधी)",after:"सर्वेक्षण (नंतर)",nick:"टोपणनाव (पूर्ण नाव नको)",age:"वय",btn:"सादर करा",wait:"कृपया थांबा...",fill:"कृपया सर्व प्रश्नांची उत्तरे द्या",score:"तुमचे गुण",next:"पुढे ➜",err:"इंटरनेट समस्या. पुन्हा प्रयत्न करा."}
+};
+const L = W[lang] || W.en;
+const title = type=="baseline" ? L.before : L.after;
+
+let html = `<h1>${title}</h1><div class="card"><input type="text" id="nick" placeholder="${L.nick}" value="${localStorage.getItem('nick')||''}"><input type="number" id="age" placeholder="${L.age}" value="${localStorage.getItem('age')||''}"></div>`;
+Q.forEach((item,i)=>{
+  html += `<div class="card"><b>${i+1}. ${item.q[lang]}</b>`;
+  item.o[lang].forEach((opt,j)=>{
+    html += `<label class="opt"><input type="radio" name="q${i}" value="${j}"> ${opt}</label>`;
+  });
+  html += `</div>`;
+});
+html += `<button class="btn green" id="sbtn" onclick="submitSurvey()">${L.btn}</button>`;
+document.getElementById("app").innerHTML = html;
+
+let sending = false;
+async function submitSurvey(){
+  if(sending) return;
+  const name = document.getElementById("nick").value.trim();
+  const age = document.getElementById("age").value.trim();
+  if(!name || !age){ alert(L.fill); return; }
+  let score = 0;
+  for(let i=0;i<Q.length;i++){
+    const c = document.querySelector(`input[name=q${i}]:checked`);
+    if(!c){ alert(L.fill); return; }
+    if(Number(c.value)===Q[i].a) score++;
+  }
+  sending = true;
+  const sb = document.getElementById("sbtn");
+  sb.disabled = true;
+  sb.innerText = L.wait;
+  localStorage.setItem("nick", name);
+  localStorage.setItem("age", age);
+  try{
+    await fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},
+      body:JSON.stringify({name:name,age:age,language:lang,type:type,score:score})});
+  }catch(e){
+    alert(L.err);
+    sending = false; sb.disabled = false; sb.innerText = L.btn;
+    return;
+  }
+  const next = type=="baseline" ? "learn.html" : "results.html";
+  document.getElementById("app").innerHTML =
+   `<h1>🎉 ${L.score}: ${score} / ${Q.length}</h1><a class="btn green" href="${next}">${L.next}</a>`;
+}
+</script>
+</body>
+</html>

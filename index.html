@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoshanSetu</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>🥗 PoshanSetu</h1>
+<p>ಭಾಷೆ / भाषा / Language</p>
+<a class="btn green" href="survey.html?type=baseline" onclick="setLang('kn')">ಕನ್ನಡ</a>
+<a class="btn" href="survey.html?type=baseline" onclick="setLang('en')">English</a>
+<a class="btn" style="background:#1565c0" href="survey.html?type=baseline" onclick="setLang('hi')">हिन्दी</a>
+<a class="btn" style="background:#6a1b9a" href="survey.html?type=baseline" onclick="setLang('mr')">मराठी</a>
+<script>
+function setLang(l){ localStorage.setItem("lang", l); }
+</script>
+</body>
+</html>
